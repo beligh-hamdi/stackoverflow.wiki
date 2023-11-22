@@ -4,12 +4,14 @@ Below you will find five ways of using Mockito that will help you write better t
 # Maven Dependency
 For the examples, I used version 4.2.0 of Mockito.
 
-`<dependency>`
-    `<groupId>org.mockito</groupId>`
-    `<artifactId>mockito-core</artifactId>`
-    `<version>4.2.0</version>`
-    `<scope>test</scope>`
-`</dependency>`
+```
+<dependency>
+    <groupId>org.mockito</groupId>
+    <artifactId>mockito-core</artifactId>
+    <version>4.2.0</version>
+    <scope>test</scope>
+</dependency>
+```
 
 We also need Mock maker inline to mock constructors, final and static methods. To enable it, you either add this dependency or create the file org.mockito.plugins.MockMaker.
 
@@ -18,21 +20,20 @@ The examples in this post use Mockito 4. If you are using Mockito 5 the mock mak
 
 If you want to know more about Mockito 5 please see this post about [upgrading to Mockito 5](https://davidvlijmincx.com/posts/upgrade-to-mockito-5/)
 
-
-Option 1: Mock maker inline dependency
+## Option 1: Mock maker inline dependency
 
 Add this dependency in your pom.
 
-`
+```
 <dependency>
     <groupId>org.mockito</groupId>
     <artifactId>mockito-inline</artifactId>
     <version>4.2.0</version>
     <scope>test</scope>
 </dependency>
-`
+```
 
-Option 2: Adding a file to enable the Mock maker inline
+## Option 2: Adding a file to enable the Mock maker inline
 
 Create a resources directory in your test directory if you do not have one. In resources create the directory mockito-extensions and in that directory the file org.mockito.plugins.MockMaker. The complete path should look like this: src/test/resources/mockito-extensions/org.mockito.plugins.MockMaker.
 
@@ -44,7 +45,7 @@ With the mockConstruction you can mock calls made to the constructor. For exampl
 
 If the method that you are testing calls the constructor of a class, that you want to mock, you don't have direct access to change its mocking behavior. To get a reference of the created mock, you can call the constructed() method on the MockedConstruction instance. It returns a list of all the created mock objects. The example below uses it to see how often the constructor is called.
 
-`
+```
 class Dog {
     public Dog() {}
     public String makeSound() {return "Woof";}
@@ -65,8 +66,7 @@ class Dog {
         assertThat(new Dog().makeSound()).isEqualTo("Woof");
 
     }
-
-`
+```
 
 
 # Mocking Static methods
@@ -75,7 +75,7 @@ With the inline mock maker, it's possible to mock static methods. The example sh
 
 I also included a version that uses LocalDateTime, because I often want to mock one of these classes without changing production code or using PowerMock.
 
-`
+```
 @Test
 void mockingStaticMethods() {
 
@@ -100,15 +100,14 @@ void mockingStaticMethods() {
     }
 
 }
-
-`
+```
 
 # Use strict mocking
 Mockito is a loose mocking framework by default which means that you are allowed to create Mocks that have no interaction. Making Mockito stricter forces you to be explicit about what you want to test, or the test will fail. Setting the Strictness to STRICT_STUBS will result in higher quality and cleaner tests.
 
 Below is an example of how we can achieve this. The code is run before and after each test so that mockito can tell which test is invalid.
 
-`
+```
 public class YourTestClass {
 
     MockitoSession mockito;
@@ -126,14 +125,13 @@ public class YourTestClass {
     }
 
 }
-
-`
+```
 
 # Mocking final methods and classes
 
 With the inline mock maker, you can mock final classes and methods. You can do this using mock(SomeClazz.class) like you would with every other object you want to mock. In the example, we see it is the same as with non-final classes and methods.
 
-`
+```
 final class Cat {
     final String makeSound() {return "Meow";}
 }
@@ -144,15 +142,14 @@ void mockingFinalClasses() {
     when(cat.makeSound()).thenReturn("purr");
     assertThat(cat.makeSound()).isEqualTo("purr");
 }
-
-`
+```
 
 # Combine verify with argument matchers
 
 Normally you would use an instance of an ArgumentCaptor to verify the input of a mocked method. But that results in multiple lines of code that you need to maintain. While it could be worth it if you do a lot of assertions. There is an easier way for less complex cases. With argThat we create a custom matcher that is validated against the input of each method invocation.
 
 
-`
+```
 @Test
 void simpleArgumentMatchers() {
     List<String> list = (List<String>) mock(List.class);
@@ -160,12 +157,11 @@ void simpleArgumentMatchers() {
     list.add("two");
     verify(list, times(2)).add(argThat(a -> a.contains("o")));
 }
-
-`
+```
 
 If we mock a method that has multiple arguments, we need to add an extra argThat like this:
 
-`
+```
 @Test
 void simpleArgumentMatchersMultipleArguments() {
     Map<String, Integer> map = (Map<String, Integer>) mock(Map.class);
@@ -173,8 +169,7 @@ void simpleArgumentMatchersMultipleArguments() {
     map.put("two", 2);
     verify(map, times(2)).put(argThat(a -> a.contains("o")), argThat(a -> a < 3));
 }
-
-`
+```
 
 # Conclusion
 
